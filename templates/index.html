@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perpustakaan Mini</title>
+<style>
+  body{font-family:Georgia,serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#222;background:#faf9f6}
+  h1{margin-bottom:.2rem}
+  form,.card{border:1px solid #ccc;padding:1rem;margin:1rem 0;background:#fff;border-radius:6px}
+  input,select,button{padding:.5rem;margin:.2rem;font:inherit}
+  button{cursor:pointer;background:#1f4e5f;color:#fff;border:0;border-radius:4px}
+  #pesan{padding:.6rem;border-radius:4px;display:none}
+  .ok{background:#dff0d8}.err{background:#f8d7da}
+  li{margin:.4rem 0}
+</style>
+</head>
+<body>
+<h1>Perpustakaan Mini</h1>
+<p>Kelola koleksi buku dan majalah.</p>
+<div id="pesan"></div>
+
+<form id="formTambah">
+  <select id="jenis"><option value="buku">Buku</option><option value="majalah">Majalah</option></select>
+  <input id="judul" placeholder="Judul">
+  <input id="extra" placeholder="Penulis / Edisi">
+  <input id="stok" placeholder="Stok" type="number">
+  <button>Tambah</button>
+</form>
+
+<div class="card"><h3>Koleksi</h3><ul id="daftar"></ul></div>
+
+<script>
+const pesan = document.getElementById('pesan');
+function tampil(teks, ok){pesan.textContent=teks;pesan.className=ok?'ok':'err';pesan.style.display='block'}
+
+async function api(url, method='GET', body){
+  try{
+    const r = await fetch(url,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error||'Gagal');
+    return d;
+  }catch(e){ tampil(e.message,false); return null; }
+}
+
+async function muat(){
+  const data = await api('/api/items');
+  if(!data) return;
+  const ul = document.getElementById('daftar'); ul.innerHTML='';
+  data.forEach(i=>{
+    const li = document.createElement('li');
+    li.textContent = `[${i.jenis}] ${i.judul} (${i.penulis||i.edisi}) - stok: ${i.stok} `;
+    const p = document.createElement('button'); p.textContent='Pinjam';
+    p.onclick = async()=>{
+      const nama = prompt('Nama peminjam:');
+      const r = await api('/api/borrow','POST',{item_id:i.id,peminjam:nama||''});
+      if(r){tampil('Berhasil dipinjam oleh '+r.peminjam,true);muat();}
+    };
+    const h = document.createElement('button'); h.textContent='Hapus';
+    h.onclick = async()=>{ if(await api('/api/items/'+i.id,'DELETE')){tampil('Item dihapus',true);muat();} };
+    li.append(p,h); ul.appendChild(li);
+  });
+}
+
+document.getElementById('formTambah').onsubmit = async e=>{
+  e.preventDefault();
+  const jenis = document.getElementById('jenis').value;
+  const body = {jenis, judul:document.getElementById('judul').value,
+    stok: document.getElementById('stok').value===''?null:parseInt(document.getElementById('stok').value)};
+  body[jenis==='buku'?'penulis':'edisi'] = document.getElementById('extra').value;
+  const r = await api('/api/items','POST',body);
+  if(r){tampil('Item ditambahkan',true);e.target.reset();muat();}
+};
+muat();
+</script>
+</body>
+</html>
