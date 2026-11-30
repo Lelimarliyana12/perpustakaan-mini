@@ -1,8 +1,8 @@
 # Perpustakaan Mini
 
-**Nama:** (isi nama) | **NIM:** (isi NIM) | **Kelas:** (isi kelas)
-**Repositori GitHub:** (isi link)
-**Video Tutorial:** (isi link Google Drive, akses "Anyone with the link")
+**Nama:** (Leli Marliyana) | **NPM:** (2371020133) | **Kelas:** (7E)
+**Repositori GitHub:** (https://github.com/Lelimarliyana12/perpustakaan-mini)
+**Video Tutorial:** (https://drive.google.com/drive/folders/1Md83dHEzUHbac14aZRfc8MzTced_G3uo)
 
 Aplikasi web untuk mengelola koleksi buku/majalah dan peminjaman, dengan REST API (JSON), error handling, dan Docker.
 
